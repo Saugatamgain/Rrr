@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nepal Postal Code Finder</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: linear-gradient(135deg, #003893, #dc143c);
+    color: white;
+    padding: 35px 15px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+header p {
+    font-size: 14px;
+}
+
+.container {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+.search-box {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #0001;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 16px;
+    outline: none;
+}
+
+.search-box input:focus {
+    border-color: #003893;
+}
+
+.stats {
+    margin: 20px 0;
+    background: #fff;
+    padding: 18px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.stats strong {
+    font-size: 25px;
+    color: #003893;
+}
+
+.results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #0001;
+}
+
+.card h3 {
+    color: #003893;
+    margin-bottom: 10px;
+}
+
+.code {
+    font-size: 25px;
+    font-weight: bold;
+    color: #dc143c;
+    margin: 12px 0;
+}
+
+.card button {
+    background: #003893;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.card button:hover {
+    background: #dc143c;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+    grid-column: 1 / -1;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🇳🇵 Nepal Postal Code Finder</h1>
+    <p>Find postal codes of Nepal easily</p>
+</header>
+
+<div class="container">
+
+    <div class="search-box">
+        <input
+            type="text"
+            id="search"
+            placeholder="Search district, city or postal code..."
+            oninput="searchPostal()"
+        >
+    </div>
+
+    <div class="stats">
+        <p>Available Postal Records</p>
+        <strong id="total">0</strong>
+    </div>
+
+    <div class="results" id="results"></div>
+
+</div>
+
+<footer>
+    © 2026 Nepal Postal Code Finder
+    <br><br>
+    Postal information should be verified with Nepal Post.
+</footer>
+
+<script>
+
+// Sample postal code data.
+// Verify official codes before publishing.
+
+const postalData = [
+    {district:"Kathmandu", location:"Kathmandu GPO", code:"44600"},
+    {district:"Kathmandu", location:"Balaju", code:"44611"},
+    {district:"Kathmandu", location:"Baneshwor", code:"44617"},
+    {district:"Lalitpur", location:"Patan", code:"44700"},
+    {district:"Bhaktapur", location:"Bhaktapur", code:"44800"},
+    {district:"Kaski", location:"Pokhara", code:"33700"},
+    {district:"Kaski", location:"Lekhnath", code:"33702"},
+    {district:"Chitwan", location:"Bharatpur", code:"44200"},
+    {district:"Morang", location:"Biratnagar", code:"56613"},
+    {district:"Sunsari", location:"Inaruwa", code:"56710"},
+    {district:"Jhapa", location:"Bhadrapur", code:"57200"},
+    {district:"Rupandehi", location:"Bhairahawa", code:"32900"},
+    {district:"Rupandehi", location:"Butwal", code:"32907"},
+    {district:"Parsa", location:"Birgunj", code:"44300"},
+    {district:"Dhanusha", location:"Janakpur", code:"45600"},
+    {district:"Banke", location:"Nepalgunj", code:"21900"},
+    {district:"Bardiya", location:"Gulariya", code:"21800"},
+    {district:"Kailali", location:"Dhangadhi", code:"10900"},
+    {district:"Kanchanpur", location:"Mahendranagar", code:"10400"},
+    {district:"Makwanpur", location:"Hetauda", code:"44107"},
+    {district:"Nawalpur", location:"Kawasoti", code:"33000"},
+    {district:"Gorkha", location:"Gorkha", code:"34000"},
+    {district:"Tanahun", location:"Damauli", code:"33900"},
+    {district:"Baglung", location:"Baglung", code:"33300"},
+    {district:"Myagdi", location:"Beni", code:"33200"},
+    {district:"Parbat", location:"Kushma", code:"33400"},
+    {district:"Syangja", location:"Putalibazar", code:"33800"},
+    {district:"Dang", location:"Ghorahi", code:"22400"},
+    {district:"Surkhet", location:"Birendranagar", code:"21700"},
+    {district:"Dolakha", location:"Charikot", code:"45500"}
+];
+
+document.getElementById("total").innerText =
+    postalData.length;
+
+function displayData(data) {
+
+    const results = document.getElementById("results");
+
+    results.innerHTML = "";
+
+    if (data.length === 0) {
+        results.innerHTML =
+            '<div class="empty">No postal code found 😕</div>';
+        return;
+    }
+
+    data.forEach(item => {
+
+        results.innerHTML += `
+            <div class="card">
+                <h3>${item.location}</h3>
+                <p>District: ${item.district}</p>
+
+                <div class="code">${item.code}</div>
+
+                <button onclick="copyCode('${item.code}')">
+                    Copy Postal Code
+                </button>
+            </div>
+        `;
+
+    });
+}
+
+function searchPostal() {
+
+    const query = document
+        .getElementById("search")
+        .value.toLowerCase()
+        .trim();
+
+    const filtered = postalData.filter(item => {
+
+        return (
+            item.district.toLowerCase().includes(query) ||
+            item.location.toLowerCase().includes(query) ||
+            item.code.includes(query)
+        );
+
+    });
+
+    displayData(filtered);
+}
+
+function copyCode(code) {
+
+    navigator.clipboard.writeText(code)
+        .then(() => alert("Postal Code Copied: " + code))
+        .catch(() => alert("Unable to copy code."));
+}
+
+displayData(postalData);
+
+</script>
+
+</body>
+</html>
